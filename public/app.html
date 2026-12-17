@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LayaNada — Music App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #101014;
+      --bg-sidebar: #17171D;
+      --bg-card: #202027;
+      --accent-primary: #A855F7;
+      --accent-secondary: #7C3AED;
+      --accent-hover: #C084FC;
+      --text-main: #FFFFFF;
+      --text-secondary: #A1A1AA;
+      --border-color: #303039;
+      --player-bg: #17171D;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      margin: 0;
+      overflow: hidden;
+      height: 100vh;
+    }
+    input[type="range"] { accent-color: var(--accent-primary); cursor: pointer; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-main); }
+    ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent-primary); }
+  </style>
+</head>
+<body class="flex flex-col h-screen">
+  <div class="flex flex-1 min-h-0 overflow-hidden">
+    <aside id="sidebar" class="w-60 flex-shrink-0 border-r flex flex-col p-3 overflow-y-auto fixed md:static inset-y-0 left-0 z-40 transform -translate-x-full md:translate-x-0 transition-transform duration-200" style="background-color: var(--bg-sidebar); border-color: var(--border-color); padding-bottom: 92px;">
+      <div class="flex items-center gap-2.5 px-2.5 pt-1 pb-4">
+        <div class="w-9 h-9 rounded-lg flex items-center justify-center font-extrabold text-sm text-white" style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));">LN</div>
+        <div>
+          <div class="font-bold text-base leading-tight">LayaNada</div>
+          <div class="text-[11px]" style="color: var(--text-secondary);">Your Music, Your World.</div>
+        </div>
+      </div>
+
+      <div class="space-y-4 text-sm">
+        <div>
+          <div class="px-3 pb-1 text-[11px] uppercase tracking-wider" style="color: var(--text-secondary);">Discover</div>
+          <button data-page="home" class="nav-btn w-full text-left px-3 py-2 rounded-lg transition-colors">Home</button>
+          <button data-page="search" class="nav-btn w-full text-left px-3 py-2 rounded-lg transition-colors">Search</button>
+          <button data-page="explore" class="nav-btn w-full text-left px-3 py-2 rounded-lg transition-colors">Explore</button>
+          <button data-page="telugu" class="nav-btn w-full text-left px-3 py-2 rounded-lg transition-colors">Telugu Music</button>
+          <button data-page="languages" class="nav-btn w-full text-left px-3 py-2 rounded-lg transition-colors">All Languages</button>
+        </div>
+        <div>
+          <div class="px-3 pb-1 text-[11px] uppercase tracking-wider" style="color: var(--text-secondary);">Your Music</div>
+          <button data-page="library" class="nav-btn w-full text-left px-3 py-2 rounded-lg transition-colors">Your Library</button>
+          <button data-page="playlists" class="nav-btn w-full text-left px-3 py-2 rounded-lg transition-colors">Playlists</button>
+          <button data-page="favourites" class="nav-btn w-full text-left px-3 py-2 rounded-lg transition-colors">Favourites</button>
+          <button data-page="recent" class="nav-btn w-full text-left px-3 py-2 rounded-lg transition-colors">Recently Played</button>
+          <button data-page="artists" class="nav-btn w-full text-left px-3 py-2 rounded-lg transition-colors">Artists</button>
+          <button data-page="albums" class="nav-btn w-full text-left px-3 py-2 rounded-lg transition-colors">Albums</button>
+          <button data-page="premium" class="nav-btn w-full text-left px-3 py-2 rounded-lg transition-colors">Premium</button>
+          <button data-page="profile" class="nav-btn w-full text-left px-3 py-2 rounded-lg transition-colors">Profile</button>
+          <button data-page="settings" class="nav-btn w-full text-left px-3 py-2 rounded-lg transition-colors">Settings</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <header class="h-16 flex-shrink-0 border-b flex items-center justify-between gap-3 px-4 md:px-6" style="background-color: var(--bg-main); border-color: var(--border-color);">
+        <button id="mobileMenuBtn" class="md:hidden px-3 py-1.5 rounded-lg border text-xs font-semibold" style="background-color: var(--bg-card); border-color: var(--border-color);">Menu</button>
+        <form id="globalSearchForm" class="flex-1 max-w-md flex gap-2">
+          <input id="globalSearchInput" type="text" placeholder="Search songs, artists, albums, Telugu..." class="w-full px-4 py-2 rounded-full border text-sm text-white outline-none focus:border-purple-500" style="background-color: var(--bg-card); border-color: var(--border-color);" />
+          <button type="submit" class="px-4 py-2 rounded-full text-xs font-semibold text-white transition-opacity hover:opacity-90" style="background-color: var(--accent-primary);">Search</button>
+        </form>
+        <div class="flex items-center gap-2">
+          <span id="userLabel" class="hidden sm:inline text-xs" style="color: var(--text-secondary);"></span>
+          <button id="logoutBtn" class="px-3 py-2 rounded-full border text-xs font-semibold" style="background-color: var(--bg-card); border-color: var(--border-color);">Log out</button>
+        </div>
+      </header>
+
+      <main id="content" class="flex-1 overflow-y-auto p-4 md:p-6"></main>
+    </div>
+  </div>
+
+  <footer class="h-[84px] flex-shrink-0 border-t grid grid-cols-[1fr_auto] md:grid-cols-[260px_1fr_220px] items-center gap-3 px-4 md:px-5 z-50" style="background-color: var(--player-bg); border-color: var(--border-color);">
+    <div class="flex items-center gap-3 min-w-0">
+      <img id="playerArt" src="https://placehold.co/96x96/202027/A855F7?text=LN" alt="Artwork" class="w-12 h-12 rounded-lg object-cover flex-shrink-0" style="background-color: var(--bg-card);" />
+      <div class="min-w-0">
+        <div id="playerTitle" class="text-sm font-semibold truncate">Nothing playing</div>
+        <div id="playerArtist" class="text-xs truncate" style="color: var(--text-secondary);">Pick any track to stream</div>
+      </div>
+    </div>
+
+    <div class="flex flex-col items-center gap-1.5">
+      <div class="flex items-center gap-3">
+        <button id="shuffleBtn" class="hidden sm:inline text-xs font-medium px-1.5" style="color: var(--text-secondary);">Shuffle</button>
+        <button id="prevBtn" class="text-xs font-semibold px-1.5 hover:text-purple-400">Prev</button>
+        <button id="playPauseBtn" class="w-9 h-9 rounded-full font-bold text-white flex items-center justify-center transition-opacity hover:opacity-90" style="background-color: var(--accent-primary);">▶</button>
+        <button id="nextBtn" class="text-xs font-semibold px-1.5 hover:text-purple-400">Next</button>
+        <button id="repeatBtn" class="hidden sm:inline text-xs font-medium px-1.5" style="color: var(--text-secondary);">Repeat</button>
+      </div>
+      <div class="hidden md:flex items-center gap-2 w-full max-w-md text-[11px]" style="color: var(--text-secondary);">
+        <span id="currentTime">0:00</span>
+        <input id="seekBar" type="range" min="0" max="100" value="0" class="flex-1" />
+        <span id="durationTime">0:00</span>
+      </div>
+    </div>
+
+    <div class="hidden md:flex items-center justify-end gap-2.5">
+      <span class="text-xs" style="color: var(--text-secondary);">Vol</span>
+      <input id="volumeBar" type="range" min="0" max="1" step="0.02" value="0.85" class="w-20" />
+      <button id="queueBtn" class="px-3 py-1 rounded-full border text-xs font-semibold" style="background-color: var(--bg-card); border-color: var(--border-color);">Queue</button>
+    </div>
+  </footer>
+
+  <div id="queueModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
+    <div class="w-full max-w-md rounded-2xl border p-5" style="background-color: var(--bg-card); border-color: var(--border-color);">
+      <h3 class="text-lg font-bold mb-3">Up Next Queue</h3>
+      <div id="queueList" class="max-h-72 overflow-y-auto space-y-2 mb-4 text-sm"></div>
+      <button id="closeQueueBtn" class="w-full py-2 rounded-full border text-xs font-semibold" style="background-color: var(--bg-sidebar); border-color: var(--border-color);">Close</button>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-24 right-4 z-[60] px-4 py-2.5 rounded-xl border text-xs font-medium text-white shadow-lg" style="background-color: var(--bg-card); border-color: var(--accent-primary);"></div>
+  <audio id="audioEl" preload="none"></audio>
+
+  <script>
+    (async function requireLogin() {
+      try {
+        const response = await fetch('/api/me', { credentials: 'same-origin' });
+        if (!response.ok) { window.location.replace('/'); return; }
+        const user = await response.json();
+        const label = document.getElementById('userLabel');
+        if (label) label.textContent = user.name || user.email || 'Listener';
+      } catch { window.location.replace('/'); }
+    })();
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' });
+      localStorage.removeItem('layanada_session_user');
+      window.location.replace('/');
+    });
+
+    const STORAGE_KEY = 'layanada_music_app_v1';
+    const AUDIUS_APP = 'LayaNada';
+    let audiusHost = 'https://discoveryprovider.audius.co';
+
+    const LANGUAGES = ['Telugu', 'Hindi', 'Tamil', 'Malayalam', 'Kannada', 'English', 'Bengali', 'Punjabi', 'Marathi', 'Japanese', 'Korean', 'Arabic', 'Spanish', 'French'];
+    const TELUGU_CATEGORIES = [
+      { label: 'Telugu Trending', query: 'Telugu' },
+      { label: 'Independent', query: 'Telugu indie' },
+      { label: 'Folk', query: 'Telugu folk' },
+      { label: 'Devotional', query: 'Telugu devotional' },
+      { label: 'Classical', query: 'Telugu classical' },
+      { label: 'Romantic', query: 'Telugu romantic' },
+      { label: 'Melodies', query: 'Telugu melody' }
+    ];
+
+    const saved = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; } })();
+    const state = {
+      playlists: saved.playlists || [],
+      favourites: saved.favourites || [],
+      recentlyPlayed: saved.recentlyPlayed || [],
+      page: 'home',
+      queue: [],
+      currentIndex: -1,
+      shuffle: false,
+      repeat: false,
+      searchQuery: '',
+      searchResults: { tracks: [], artists: [], albums: [] },
+      selectedLanguage: 'Telugu',
+      selectedTelugu: 'Telugu'
+    };
+
+    const audio = document.getElementById('audioEl');
+    const content = document.getElementById('content');
+    let toastTimer;
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        playlists: state.playlists,
+        favourites: state.favourites,
+        recentlyPlayed: state.recentlyPlayed.slice(0, 30)
+      }));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function fmtTime(sec) {
+      if (!Number.isFinite(sec)) return '0:00';
+      return `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+    }
+
+    async function discoverAudiusHost() {
+      try {
+        const res = await fetch('https://api.audius.co');
+        const json = await res.json();
+        if (Array.isArray(json.data) && json.data.length) audiusHost = json.data[0];
+      } catch {}
+    }
+
+    function normalizeTrack(t) {
+      return {
+        id: t.id,
+        title: t.title || 'Untitled Track',
+        artist: t.user?.name || t.user?.handle || 'Independent Artist',
+        artwork: t.artwork?.['480x480'] || t.artwork?.['150x150'] || 'https://placehold.co/300x300/202027/A855F7?text=LN',
+        duration: t.duration || 0,
+        streamUrl: `${audiusHost}/v1/tracks/${encodeURIComponent(t.id)}/stream?app_name=${AUDIUS_APP}`
+      };
+    }
+
+    async function fetchTrending(limit = 16) {
+      const res = await fetch(`${audiusHost}/v1/tracks/trending?app_name=${AUDIUS_APP}&limit=${limit}`);
+      const json = await res.json();
+      return (json.data || []).map(normalizeTrack);
+    }
+
+    async function searchAudiusTracks(query, limit = 18) {
+      const res = await fetch(`${audiusHost}/v1/tracks/search?query=${encodeURIComponent(query)}&app_name=${AUDIUS_APP}&limit=${limit}`);
+      const json = await res.json();
+      return (json.data || []).map(normalizeTrack);
+    }
+
+    async function searchAudiusArtists(query, limit = 10) {
+      const res = await fetch(`${audiusHost}/v1/users/search?query=${encodeURIComponent(query)}&app_name=${AUDIUS_APP}&limit=${limit}`);
+      const json = await res.json();
+      return (json.data || []).map(u => ({
+        name: u.name || u.handle || 'Artist',
+        avatar: u.profile_picture?.['480x480'] || u.profile_picture?.['150x150'] || 'https://placehold.co/300x300/202027/A855F7?text=Artist',
+        followers: u.follower_count || 0
+      }));
+    }
+
+    async function searchAudiusAlbums(query, limit = 10) {
+      const res = await fetch(`${audiusHost}/v1/playlists/search?query=${encodeURIComponent(query)}&app_name=${AUDIUS_APP}&limit=${limit}`);
+      const json = await res.json();
+      return (json.data || []).map(p => ({
+        title: p.playlist_name || 'Collection',
+        artist: p.user?.name || 'Creator',
+        artwork: p.artwork?.['480x480'] || p.artwork?.['150x150'] || 'https://placehold.co/300x300/202027/A855F7?text=Album'
+      }));
+    }
+
+    window.lnPlay = (tracks, idx) => {
+      state.queue = tracks.slice();
+      state.currentIndex = idx;
+      playCurrent();
+    };
+
+    async function playCurrent() {
+      const track = state.queue[state.currentIndex];
+      if (!track) return;
+      audio.src = track.streamUrl;
+      document.getElementById('playerTitle').textContent = track.title;
+      document.getElementById('playerArtist').textContent = track.artist;
+      document.getElementById('playerArt').src = track.artwork;
+      try {
+        await audio.play();
+        document.getElementById('playPauseBtn').textContent = '⏸';
+      } catch {
+        showToast('Press Play to start streaming this track.');
+      }
+      state.recentlyPlayed = [track, ...state.recentlyPlayed.filter(t => t.id !== track.id)].slice(0, 30);
+      persist();
+    }
+
+    document.getElementById('playPauseBtn').onclick = () => {
+      if (!audio.src) return;
+      if (audio.paused) { audio.play(); document.getElementById('playPauseBtn').textContent = '⏸'; }
+      else { audio.pause(); document.getElementById('playPauseBtn').textContent = '▶'; }
+    };
+
+    document.getElementById('nextBtn').onclick = () => {
+      if (!state.queue.length) return;
+      state.currentIndex = state.shuffle ? Math.floor(Math.random() * state.queue.length) : (state.currentIndex + 1) % state.queue.length;
+      playCurrent();
+    };
+
+    document.getElementById('prevBtn').onclick = () => {
+      if (!state.queue.length) return;
+      state.currentIndex = (state.currentIndex - 1 + state.queue.length) % state.queue.length;
+      playCurrent();
+    };
+
+    document.getElementById('shuffleBtn').onclick = (e) => {
+      state.shuffle = !state.shuffle;
+      e.target.style.color = state.shuffle ? 'var(--accent-hover)' : 'var(--text-secondary)';
+    };
+
+    document.getElementById('repeatBtn').onclick = (e) => {
+      state.repeat = !state.repeat;
+      audio.loop = state.repeat;
+      e.target.style.color = state.repeat ? 'var(--accent-hover)' : 'var(--text-secondary)';
+    };
+
+    audio.addEventListener('timeupdate', () => {
+      document.getElementById('currentTime').textContent = fmtTime(audio.currentTime);
+      document.getElementById('durationTime').textContent = fmtTime(audio.duration);
+      document.getElementById('seekBar').value = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+    });
+
+    audio.addEventListener('ended', () => {
+      if (!state.repeat && state.queue.length) {
+        state.currentIndex = state.shuffle ? Math.floor(Math.random() * state.queue.length) : (state.currentIndex + 1) % state.queue.length;
+        playCurrent();
+      }
+    });
+
+    document.getElementById('seekBar').addEventListener('input', (e) => {
+      if (audio.duration) audio.currentTime = (Number(e.target.value) / 100) * audio.duration;
+    });
+
+    document.getElementById('volumeBar').addEventListener('input', (e) => { audio.volume = Number(e.target.value); });
+
+    document.getElementById('queueBtn').onclick = () => {
+      document.getElementById('queueList').innerHTML = state.queue.length
+        ? state.queue.map((t, i) => `<div class="p-2 rounded-lg border" style="border-color: var(--border-color); color: ${i === state.currentIndex ? 'var(--accent-hover)' : '#fff'};">${i + 1}. ${escapeHtml(t.title)} — <span style="color: var(--text-secondary);">${escapeHtml(t.artist)}</span></div>`).join('')
+        : `<p style="color: var(--text-secondary);">Queue is empty.</p>`;
+      document.getElementById('queueModal').classList.remove('hidden');
+    };
+    document.getElementById('closeQueueBtn').onclick = () => document.getElementById('queueModal').classList.add('hidden');
+
+    window.lnToggleFav = (track) => {
+      const exists = state.favourites.some(f => f.id === track.id);
+      state.favourites = exists ? state.favourites.filter(f => f.id !== track.id) : [track, ...state.favourites];
+      persist();
+      showToast(exists ? 'Removed from Favourites' : 'Added to Favourites');
+      renderPage();
+    };
+
+    window.lnAddToPlaylist = (track) => {
+      if (!state.playlists.length) {
+        state.playlists.push({ id: Date.now(), name: 'My LayaNada Mix', tracks: [track] });
+      } else {
+        state.playlists[0].tracks.push(track);
+      }
+      persist();
+      showToast(`Added to "${state.playlists[0].name}"`);
+    };
+
+    function renderTrackGrid(tracks) {
+      if (!tracks || !tracks.length) {
+        return `<div class="rounded-xl border p-5 text-sm" style="background-color: var(--bg-card); border-color: var(--border-color); color: var(--text-secondary);">No tracks found on Audius.</div>`;
+      }
+      const safeList = JSON.stringify(tracks).replace(/'/g, '&#39;');
+      return `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+        ${tracks.map((t, i) => {
+          const safeTrack = JSON.stringify(t).replace(/'/g, '&#39;');
+          const fav = state.favourites.some(f => f.id === t.id);
+          return `<div class="rounded-xl border p-3 flex flex-col gap-2 transition-colors hover:border-purple-500" style="background-color: var(--bg-card); border-color: var(--border-color);">
+            <img src="${t.artwork}" alt="${escapeHtml(t.title)}" class="w-full aspect-square object-cover rounded-lg" loading="lazy" />
+            <div class="text-sm font-semibold truncate">${escapeHtml(t.title)}</div>
+            <div class="text-xs truncate" style="color: var(--text-secondary);">${escapeHtml(t.artist)}</div>
+            <div class="flex gap-1.5 mt-auto pt-1">
+              <button onclick='window.lnPlay(${safeList}, ${i})' class="flex-1 py-1.5 rounded-full text-xs font-semibold text-white hover:opacity-90" style="background-color: var(--accent-primary);">Play</button>
+              <button onclick='window.lnToggleFav(${safeTrack})' class="px-2.5 py-1.5 rounded-lg border text-xs ${fav ? 'text-purple-400 border-purple-500' : ''}" style="background-color: var(--bg-sidebar); border-color: var(--border-color);">♥</button>
+              <button onclick='window.lnAddToPlaylist(${safeTrack})' class="px-2.5 py-1.5 rounded-lg border text-xs" style="background-color: var(--bg-sidebar); border-color: var(--border-color);">+</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+    }
+
+    async function renderPage() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.page === state.page;
+        btn.style.backgroundColor = active ? 'rgba(168,85,247,0.18)' : 'transparent';
+        btn.style.color = active ? 'var(--accent-hover)' : 'var(--text-secondary)';
+        btn.style.fontWeight = active ? '600' : '400';
+      });
+      content.innerHTML = `<p class="text-sm" style="color: var(--text-secondary);">Loading ${escapeHtml(state.page)}...</p>`;
+
+      try {
+        if (state.page === 'home') {
+          const [trending, rec] = await Promise.all([fetchTrending(10), searchAudiusTracks('Telugu', 10)]);
+          content.innerHTML = `
+            <h2 class="text-2xl font-bold mb-1">Welcome to LayaNada</h2>
+            <p class="text-sm mb-5" style="color: var(--text-secondary);">Your Music, Your World. Powered by free, legal Audius streams.</p>
+            <h3 class="text-lg font-semibold mb-3">Trending Now</h3>
+            ${renderTrackGrid(trending)}
+            <h3 class="text-lg font-semibold mt-7 mb-3">Telugu Discovery</h3>
+            ${renderTrackGrid(rec)}`;
+        } else if (state.page === 'search') {
+          const { tracks, artists, albums } = state.searchResults;
+          content.innerHTML = `
+            <h2 class="text-2xl font-bold mb-4">Search Results ${state.searchQuery ? `for "${escapeHtml(state.searchQuery)}"` : ''}</h2>
+            ${renderTrackGrid(tracks)}
+            <h3 class="text-base font-semibold mt-6 mb-3">Artists</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">${(artists || []).map(a => `<div class="rounded-xl border p-3" style="background-color: var(--bg-card); border-color: var(--border-color);"><img src="${a.avatar}" class="w-full aspect-square object-cover rounded-lg mb-2" /><div class="text-sm font-semibold truncate">${escapeHtml(a.name)}</div><div class="text-xs" style="color: var(--text-secondary);">${a.followers} followers</div></div>`).join('') || `<p class="text-xs" style="color: var(--text-secondary);">Search above to discover artists.</p>`}</div>
+            <h3 class="text-base font-semibold mt-6 mb-3">Albums & Collections</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">${(albums || []).map(al => `<div class="rounded-xl border p-3" style="background-color: var(--bg-card); border-color: var(--border-color);"><img src="${al.artwork}" class="w-full aspect-square object-cover rounded-lg mb-2" /><div class="text-sm font-semibold truncate">${escapeHtml(al.title)}</div><div class="text-xs truncate" style="color: var(--text-secondary);">${escapeHtml(al.artist)}</div></div>`).join('') || `<p class="text-xs" style="color: var(--text-secondary);">No albums yet.</p>`}</div>`;
+        } else if (state.page === 'explore') {
+          content.innerHTML = `<h2 class="text-2xl font-bold mb-4">Explore</h2>${renderTrackGrid(await fetchTrending(20))}`;
+        } else if (state.page === 'telugu') {
+          const tracks = await searchAudiusTracks(state.selectedTelugu, 18);
+          content.innerHTML = `<h2 class="text-2xl font-bold mb-3">Telugu Music</h2>
+            <div class="flex flex-wrap gap-2 mb-5">${TELUGU_CATEGORIES.map(c => `<button onclick="window.lnSetTelugu('${c.query}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium border" style="background-color: ${state.selectedTelugu === c.query ? 'var(--accent-secondary)' : 'var(--bg-card)'}; border-color: ${state.selectedTelugu === c.query ? 'var(--accent-primary)' : 'var(--border-color)'};">${c.label}</button>`).join('')}</div>
+            ${renderTrackGrid(tracks)}`;
+        } else if (state.page === 'languages') {
+          const tracks = await searchAudiusTracks(state.selectedLanguage, 18);
+          content.innerHTML = `<h2 class="text-2xl font-bold mb-4">All Languages</h2>
+            <div class="flex flex-wrap gap-2 mb-5">${LANGUAGES.map(l => `<button onclick="window.lnSetLang('${l}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium border" style="background-color: ${state.selectedLanguage === l ? 'var(--accent-secondary)' : 'var(--bg-card)'}; border-color: ${state.selectedLanguage === l ? 'var(--accent-primary)' : 'var(--border-color)'};">${l}</button>`).join('')}</div>
+            ${renderTrackGrid(tracks)}`;
+        } else if (state.page === 'library') {
+          content.innerHTML = `<h2 class="text-2xl font-bold mb-3">Your Library</h2><div class="rounded-xl border p-5" style="background-color: var(--bg-card); border-color: var(--border-color);">${state.playlists.length} Playlists · ${state.favourites.length} Favourites · ${state.recentlyPlayed.length} Recently Played</div>`;
+        } else if (state.page === 'playlists') {
+          content.innerHTML = `<div class="flex items-center justify-between mb-4"><h2 class="text-2xl font-bold">Playlists</h2><button onclick="window.lnCreatePlaylist()" class="px-4 py-1.5 rounded-full text-xs font-semibold text-white" style="background-color: var(--accent-primary);">+ New Playlist</button></div>
+            <div class="space-y-3">${state.playlists.map(p => `<div class="rounded-xl border p-4 flex items-center justify-between" style="background-color: var(--bg-card); border-color: var(--border-color);"><div><div class="font-semibold">${escapeHtml(p.name)}</div><div class="text-xs" style="color: var(--text-secondary);">${p.tracks.length} tracks</div></div><button onclick="window.lnDelPlaylist(${p.id})" class="px-3 py-1 rounded-lg border text-xs" style="border-color: var(--border-color);">Delete</button></div>`).join('') || `<p class="text-sm" style="color: var(--text-secondary);">No playlists yet.</p>`}</div>`;
+        } else if (state.page === 'favourites') {
+          content.innerHTML = `<h2 class="text-2xl font-bold mb-4">Favourites</h2>${renderTrackGrid(state.favourites)}`;
+        } else if (state.page === 'recent') {
+          content.innerHTML = `<h2 class="text-2xl font-bold mb-4">Recently Played</h2>${renderTrackGrid(state.recentlyPlayed)}`;
+        } else if (state.page === 'artists') {
+          const artists = await searchAudiusArtists('indie', 12);
+          content.innerHTML = `<h2 class="text-2xl font-bold mb-4">Artists</h2><div class="grid grid-cols-2 sm:grid-cols-4 gap-4">${artists.map(a => `<div class="rounded-xl border p-3" style="background-color: var(--bg-card); border-color: var(--border-color);"><img src="${a.avatar}" class="w-full aspect-square object-cover rounded-lg mb-2" /><div class="text-sm font-semibold truncate">${escapeHtml(a.name)}</div><div class="text-xs" style="color: var(--text-secondary);">${a.followers} followers</div></div>`).join('')}</div>`;
+        } else if (state.page === 'albums') {
+          const albums = await searchAudiusAlbums('melody', 12);
+          content.innerHTML = `<h2 class="text-2xl font-bold mb-4">Albums & Collections</h2><div class="grid grid-cols-2 sm:grid-cols-4 gap-4">${albums.map(al => `<div class="rounded-xl border p-3" style="background-color: var(--bg-card); border-color: var(--border-color);"><img src="${al.artwork}" class="w-full aspect-square object-cover rounded-lg mb-2" /><div class="text-sm font-semibold truncate">${escapeHtml(al.title)}</div><div class="text-xs truncate" style="color: var(--text-secondary);">${escapeHtml(al.artist)}</div></div>`).join('')}</div>`;
+        } else if (state.page === 'premium') {
+          content.innerHTML = `<div class="max-w-2xl mx-auto rounded-2xl border p-6" style="background-color:var(--bg-card);border-color:var(--border-color);"><p class="text-xs uppercase tracking-widest mb-2" style="color:var(--accent-hover);">LayaNada membership</p><h2 class="text-3xl font-extrabold mb-2">Premium</h2><p class="text-2xl font-bold mb-4" style="color:var(--accent-hover);">₹49 <span class="text-sm font-normal" style="color:var(--text-secondary);">/ month (planned)</span></p><p class="text-sm mb-4" style="color:var(--text-secondary);">Premium benefits are planned. Payment verification is currently disabled, so no payment is accepted and no account can be upgraded here.</p><div class="rounded-xl border p-4 text-sm" style="border-color:var(--border-color);">Payment setup is postponed. Your account remains on the free plan.</div></div>`;
+        } else if (state.page === 'profile') {
+          const me = await fetch('/api/me').then(r => r.json());
+          content.innerHTML = `<h2 class="text-2xl font-bold mb-4">Your Profile</h2><div class="max-w-xl rounded-xl border p-5 space-y-3" style="background-color:var(--bg-card);border-color:var(--border-color);"><div><p class="text-xs" style="color:var(--text-secondary);">Display name</p><p class="font-semibold">${escapeHtml(me.name || 'Listener')}</p></div><div><p class="text-xs" style="color:var(--text-secondary);">Email</p><p class="font-semibold">${escapeHtml(me.email || '')}</p></div><div><p class="text-xs" style="color:var(--text-secondary);">Plan</p><p class="font-semibold">Free</p></div></div>`;
+        } else if (state.page === 'settings') {
+          content.innerHTML = `<h2 class="text-2xl font-bold mb-4">Settings</h2><div class="max-w-xl rounded-xl border p-5 space-y-4" style="background-color:var(--bg-card);border-color:var(--border-color);"><div><p class="font-semibold">Playback</p><p class="text-xs mt-1" style="color:var(--text-secondary);">Adjust volume using the player control. Your playlists and favourites are stored in this browser.</p></div><div><p class="font-semibold">Account security</p><p class="text-xs mt-1" style="color:var(--text-secondary);">Your sign-in uses an email OTP and server session.</p></div><button onclick="document.getElementById('logoutBtn').click()" class="px-4 py-2 rounded-full text-xs font-semibold" style="background:var(--accent-primary);">Log out</button></div>`;
+        }
+      } catch (err) {
+        content.innerHTML = `<div class="rounded-xl border p-4 text-sm" style="border-color: var(--accent-primary); background-color: rgba(168,85,247,0.1);">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    window.lnSetTelugu = (q) => { state.selectedTelugu = q; renderPage(); };
+    window.lnSetLang = (l) => { state.selectedLanguage = l; renderPage(); };
+    window.lnCreatePlaylist = () => { state.playlists.push({ id: Date.now(), name: `LayaNada Playlist #${state.playlists.length + 1}`, tracks: [] }); persist(); renderPage(); };
+    window.lnDelPlaylist = (id) => { state.playlists = state.playlists.filter(p => p.id !== id); persist(); renderPage(); };
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.onclick = () => { state.page = btn.dataset.page; document.getElementById('sidebar').classList.add('-translate-x-full'); renderPage(); };
+    });
+    document.getElementById('mobileMenuBtn').onclick = () => document.getElementById('sidebar').classList.toggle('-translate-x-full');
+    document.getElementById('globalSearchForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const q = document.getElementById('globalSearchInput').value.trim();
+      if (!q) return;
+      state.searchQuery = q;
+      state.page = 'search';
+      content.innerHTML = `<p class="text-sm" style="color: var(--text-secondary);">Searching Audius for "${escapeHtml(q)}"...</p>`;
+      const [tracks, artists, albums] = await Promise.all([searchAudiusTracks(q), searchAudiusArtists(q), searchAudiusAlbums(q)]);
+      state.searchResults = { tracks, artists, albums };
+      renderPage();
+    };
+
+    (async function init() { await discoverAudiusHost(); renderPage(); })();
+  </script>
+</body>
+</html>
