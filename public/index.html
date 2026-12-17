@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LayaNada | Sign in</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg-main:#101014;--bg-sidebar:#17171D;--bg-card:#202027;--accent-primary:#A855F7;--accent-secondary:#7C3AED;--accent-hover:#C084FC;--text-secondary:#A1A1AA;--border-color:#303039}
+    *{box-sizing:border-box} body{font-family:Inter,sans-serif;background:radial-gradient(circle at top,#201233 0%,#101014 60%);color:#fff;min-height:100vh}
+    input{background:var(--bg-main);border:1px solid var(--border-color);outline:none} input:focus{border-color:var(--accent-primary)}
+  </style>
+</head>
+<body class="flex items-center justify-center p-4">
+  <main class="w-full max-w-md rounded-2xl border p-7 shadow-2xl" style="background:var(--bg-sidebar);border-color:var(--border-color)">
+    <div class="flex items-center gap-3 mb-6"><div class="w-11 h-11 rounded-xl flex items-center justify-center font-extrabold" style="background:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary))">LN</div><div><h1 class="text-2xl font-extrabold">LayaNada</h1><p class="text-xs" style="color:var(--text-secondary)">Your Music, Your World.</p></div></div>
+    <h2 id="heading" class="text-xl font-bold mb-2">Welcome back</h2><p id="description" class="text-sm mb-5" style="color:var(--text-secondary)">Enter your email. We'll send you a 6-digit verification code.</p>
+    <form id="emailForm" class="space-y-3"><input id="email" type="email" required maxlength="254" placeholder="Email address" class="w-full rounded-lg px-4 py-3 text-sm text-white"><button id="sendBtn" class="w-full rounded-full py-3 text-sm font-semibold" style="background:var(--accent-primary)">Send OTP</button></form>
+    <form id="otpForm" class="hidden space-y-3"><input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required placeholder="6-digit OTP" class="w-full rounded-lg px-4 py-3 text-center tracking-[.5em] text-white"><input id="displayName" type="text" maxlength="30" minlength="2" required placeholder="Choose a display name" class="w-full rounded-lg px-4 py-3 text-sm text-white"><button id="verifyBtn" class="w-full rounded-full py-3 text-sm font-semibold" style="background:var(--accent-primary)">Verify and continue</button><button id="changeEmail" type="button" class="w-full text-xs text-purple-300">Change email / request a new code</button></form>
+    <p id="message" role="status" class="text-sm mt-4" style="color:var(--accent-hover)"></p>
+    <p class="text-[11px] mt-6 text-center" style="color:var(--text-secondary)">Email OTP requires your Gmail settings in the local .env file. No demo OTP or bypass is enabled.</p>
+  </main>
+<script>
+const emailForm=document.getElementById('emailForm'),otpForm=document.getElementById('otpForm'),message=document.getElementById('message');let currentEmail='';
+function say(text,isError=false){message.textContent=text;message.style.color=isError?'#FCA5A5':'var(--accent-hover)'}
+async function api(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(body)});const d=await r.json().catch(()=>({message:'Unexpected server response'}));if(!r.ok)throw new Error(d.message||'Request failed');return d}
+(async()=>{try{const r=await fetch('/api/me');if(r.ok)location.replace('/app')}catch{}})();
+emailForm.addEventListener('submit',async e=>{e.preventDefault();const btn=document.getElementById('sendBtn');currentEmail=document.getElementById('email').value.trim();btn.disabled=true;btn.textContent='Sending...';try{const d=await api('/api/send-otp',{email:currentEmail});say(d.message);emailForm.classList.add('hidden');otpForm.classList.remove('hidden');document.getElementById('heading').textContent='Check your email';document.getElementById('description').textContent='Enter the OTP sent to '+currentEmail+'. Choose a display name to finish signing in.';document.getElementById('displayName').value=currentEmail.split('@')[0]}catch(err){say(err.message,true)}finally{btn.disabled=false;btn.textContent='Send OTP'}});
+otpForm.addEventListener('submit',async e=>{e.preventDefault();const btn=document.getElementById('verifyBtn');btn.disabled=true;btn.textContent='Verifying...';try{const d=await api('/api/verify-otp',{email:currentEmail,otp:document.getElementById('otp').value.trim(),name:document.getElementById('displayName').value.trim()});say(d.message);location.replace('/app')}catch(err){say(err.message,true)}finally{btn.disabled=false;btn.textContent='Verify and continue'}});
+document.getElementById('changeEmail').addEventListener('click',()=>{otpForm.classList.add('hidden');emailForm.classList.remove('hidden');document.getElementById('heading').textContent='Welcome back';document.getElementById('description').textContent="Enter your email. We'll send you a 6-digit verification code.";say('')});
+</script>
+</body></html>
